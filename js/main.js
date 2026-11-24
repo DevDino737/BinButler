@@ -8,6 +8,7 @@ import { initReviews } from "./modules/reviews.js";
 import { initReviewModal } from "./modules/reviewModal.js";
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelector("#current-year").textContent = new Date().getFullYear();
   initNavbar();
   initSignupModal();
   initPickupModal();
