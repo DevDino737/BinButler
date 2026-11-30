@@ -211,7 +211,9 @@ nav {
   }
 
   .nav-links a{
-    display:block;
+    display:flex;
+    align-items:center;
+    min-height:44px;
 
     padding:12px 14px;
 

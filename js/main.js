@@ -8,7 +8,8 @@ import { initReviews } from "./modules/reviews.js";
 import { initReviewModal } from "./modules/reviewModal.js";
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelector("#current-year").textContent = new Date().getFullYear();
+  const currentYear = document.querySelector("#current-year");
+  if (currentYear) currentYear.textContent = new Date().getFullYear();
   initNavbar();
   initSignupModal();
   initPickupModal();
@@ -17,8 +18,4 @@ document.addEventListener("DOMContentLoaded", () => {
   initPopups();
   initReviews();
   initReviewModal();
-});
-
-document.addEventListener("contextmenu", (e) => {
-  e.preventDefault();
 });

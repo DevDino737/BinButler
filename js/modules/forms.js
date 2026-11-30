@@ -8,6 +8,7 @@ export function initForms() {
 
   const binSelect = document.getElementById("bin_location");
   const otherContainer = document.getElementById("other-container");
+  const otherLocationInput = document.getElementById("other_location");
 
   const contactMethod = document.getElementById("contact_method");
   const emailContainer = document.getElementById("email-input-container");
@@ -17,6 +18,8 @@ export function initForms() {
   const phoneInput = document.getElementById("contact_phone");
 
   const reviewForm = document.getElementById("reviewForm");
+  const signupStatus = document.getElementById("signupFormStatus");
+  const reviewStatus = document.getElementById("reviewFormStatus");
 
   const popup = document.getElementById("successPopup");
   const pickupSuccessPopup = document.getElementById("pickupSuccessPopup");
@@ -40,6 +43,13 @@ export function initForms() {
   const defaultReviewSubmitText =
     reviewSubmitButton?.value || "Submit Review";
 
+  const formatLocalDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
   const syncServiceDateField = () => {
     const showServiceDate =
       selectedPlan?.value === "on_demand";
@@ -51,6 +61,7 @@ export function initForms() {
 
     if (serviceDateInput) {
       serviceDateInput.required = showServiceDate;
+      serviceDateInput.min = formatLocalDate(new Date());
 
       if (!showServiceDate) {
         serviceDateInput.value = "";
@@ -58,34 +69,53 @@ export function initForms() {
     }
   };
 
+  const syncBinLocationField = () => {
+    const showOtherLocation = binSelect?.value === "other";
+    otherContainer?.classList.toggle("hidden", !showOtherLocation);
+    if (otherLocationInput) otherLocationInput.required = Boolean(showOtherLocation);
+  };
+
+  const syncContactFields = () => {
+    const wantsEmail = contactMethod?.value === "email";
+    const wantsText = contactMethod?.value === "text";
+
+    emailContainer?.classList.toggle("hidden", !wantsEmail);
+    phoneContainer?.classList.toggle("hidden", !wantsText);
+    if (emailInput) emailInput.required = Boolean(wantsEmail);
+    if (phoneInput) phoneInput.required = Boolean(wantsText);
+  };
+
+  const resetFormStatus = (status) => {
+    if (!status) return;
+    status.textContent = "";
+    status.hidden = true;
+  };
+
+  const closeModal = (modal) => {
+    modal?.classList.add("hidden");
+    modal?.setAttribute("aria-hidden", "true");
+  };
+
+  const encodeForm = (form) => {
+    const params = new URLSearchParams();
+    for (const [name, value] of new FormData(form).entries()) {
+      if (typeof value === "string") params.append(name, value);
+    }
+    return params;
+  };
+
   selectedPlan?.addEventListener("change", syncServiceDateField);
   syncServiceDateField();
 
-  binSelect?.addEventListener("change", () => {
-    otherContainer?.classList.toggle(
-      "hidden",
-      binSelect.value !== "other"
-    );
-  });
+  binSelect?.addEventListener("change", syncBinLocationField);
+  syncBinLocationField();
 
-  contactMethod?.addEventListener("change", () => {
-    emailContainer?.classList.add("hidden");
-    phoneContainer?.classList.add("hidden");
-
-    if (emailInput) emailInput.required = false;
-    if (phoneInput) phoneInput.required = false;
-
-    if (contactMethod.value === "email") {
-      emailContainer?.classList.remove("hidden");
-      if (emailInput) emailInput.required = true;
-    } else if (contactMethod.value === "text") {
-      phoneContainer?.classList.remove("hidden");
-      if (phoneInput) phoneInput.required = true;
-    }
-  });
+  contactMethod?.addEventListener("change", syncContactFields);
+  syncContactFields();
 
   signupForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    resetFormStatus(signupStatus);
 
     if (popup && !popup.classList.contains("hidden")) return;
 
@@ -95,8 +125,11 @@ export function initForms() {
       popup?.classList.remove("hidden");
       signupForm.reset();
       syncServiceDateField();
-      document.getElementById("signupModal")?.classList.add("hidden");
+      syncBinLocationField();
+      syncContactFields();
+      closeModal(document.getElementById("signupModal"));
       document.body.style.overflow = "";
+      document.getElementById("closePopup")?.focus();
       return;
     }
 
@@ -109,24 +142,28 @@ export function initForms() {
     try {
       await fetch(signupForm.action, {
         method: "POST",
-        body: new FormData(signupForm),
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: encodeForm(signupForm),
+      }).then((response) => {
+        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
       });
 
       popup?.classList.remove("hidden");
 
       signupForm.reset();
       syncServiceDateField();
+      syncBinLocationField();
+      syncContactFields();
 
-      otherContainer?.classList.add("hidden");
-      emailContainer?.classList.add("hidden");
-      phoneContainer?.classList.add("hidden");
-
-      document.getElementById("signupModal")
-        ?.classList.add("hidden");
+      closeModal(document.getElementById("signupModal"));
 
       document.body.style.overflow = "";
+      document.getElementById("closePopup")?.focus();
     } catch {
-      alert("Something went wrong. Please try again.");
+      if (signupStatus) {
+        signupStatus.textContent = "We couldn't confirm that your request was received. Please call (636) 231-5667 before submitting again.";
+        signupStatus.hidden = false;
+      }
     } finally {
       if (submitButton) {
         submitButton.disabled = false;
@@ -159,7 +196,10 @@ export function initForms() {
     try {
       await fetch(pickupRequestForm.action, {
         method: "POST",
-        body: new FormData(pickupRequestForm),
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: encodeForm(pickupRequestForm),
+      }).then((response) => {
+        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
       });
 
       pickupSuccessPopup?.classList.remove("hidden");
@@ -185,6 +225,7 @@ export function initForms() {
 
   reviewForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    resetFormStatus(reviewStatus);
 
     // Honeypot check: real visitors never fill this hidden field, bots usually do.
     const honeypot = document.getElementById("review_website");
@@ -192,8 +233,9 @@ export function initForms() {
       // Pretend it worked so the bot doesn't learn it was caught, but send nothing.
       reviewSuccessPopup?.classList.remove("hidden");
       reviewForm.reset();
-      document.getElementById("reviewModal")?.classList.add("hidden");
+      closeModal(document.getElementById("reviewModal"));
       document.body.style.overflow = "";
+      document.getElementById("closeReviewPopup")?.focus();
       return;
     }
 
@@ -206,20 +248,25 @@ export function initForms() {
     try {
       await fetch(reviewForm.action, {
         method: "POST",
-        body: new FormData(reviewForm),
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: encodeForm(reviewForm),
+      }).then((response) => {
+        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
       });
 
       reviewSuccessPopup?.classList.remove("hidden");
 
       reviewForm.reset();
 
-      document
-        .getElementById("reviewModal")
-        ?.classList.add("hidden");
+      closeModal(document.getElementById("reviewModal"));
 
       document.body.style.overflow = "";
+      document.getElementById("closeReviewPopup")?.focus();
     } catch {
-      alert("Something went wrong. Please try again.");
+      if (reviewStatus) {
+        reviewStatus.textContent = "We couldn't confirm that your review was received. Please try again later.";
+        reviewStatus.hidden = false;
+      }
     } finally {
       if (reviewSubmitButton) {
         reviewSubmitButton.disabled = false;

@@ -15,7 +15,13 @@ footer {
 
 .footer-bottom span {
   font-size: 13px;
-  color: rgba(var(--fg-rgb),0.28);
+  color: rgba(var(--fg-rgb),0.62);
+}
+
+.footer-bottom a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
 }
 
 @media (max-width: 600px) {

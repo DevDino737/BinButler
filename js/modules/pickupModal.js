@@ -28,6 +28,8 @@ export function initPickupModal() {
   };
 
   const setModalState = (isOpen) => {
+    if (!signupModal || !signupForm) return;
+
     signupModal.classList.toggle("hidden", !isOpen);
     signupModal.setAttribute("aria-hidden", String(!isOpen));
     signupForm.classList.toggle("hidden", !isOpen);
@@ -35,6 +37,8 @@ export function initPickupModal() {
   };
 
   const setPickupModalState = (isOpen) => {
+    if (!pickupRequestModal || !pickupRequestForm) return;
+
     pickupRequestModal.classList.toggle("hidden", !isOpen);
     pickupRequestModal.setAttribute("aria-hidden", String(!isOpen));
     pickupRequestForm.classList.toggle("hidden", !isOpen);
@@ -49,10 +53,10 @@ export function initPickupModal() {
   };
 
   openPickupRequestBtn?.addEventListener("click", () => {
-    setPickupModalState(true);
     setModalState(false);
     setReviewModalState(false);
     setNavState(false);
+    setPickupModalState(true);
   });
 
   closePickupRequestBtn?.addEventListener("click", () => {

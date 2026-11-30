@@ -12,6 +12,7 @@ export function initSignupModal() {
 
   const reviewModal = document.getElementById("reviewModal");
   const reviewForm = document.getElementById("reviewForm");
+  let lastTrigger = null;
 
   const setNavState = (isOpen) => {
     if (!navbar || !navToggle) return;
@@ -26,13 +27,23 @@ export function initSignupModal() {
   };
 
   const setModalState = (isOpen) => {
+    if (!signupModal || !signupForm) return;
+
     signupModal.classList.toggle("hidden", !isOpen);
     signupModal.setAttribute("aria-hidden", String(!isOpen));
     signupForm.classList.toggle("hidden", !isOpen);
     document.body.style.overflow = isOpen ? "hidden" : "";
+
+    if (isOpen) {
+      signupForm.querySelector("#first_name")?.focus();
+    } else {
+      lastTrigger?.focus();
+    }
   };
 
   const setPickupModalState = (isOpen) => {
+    if (!pickupRequestModal || !pickupRequestForm) return;
+
     pickupRequestModal.classList.toggle("hidden", !isOpen);
     pickupRequestModal.setAttribute("aria-hidden", String(!isOpen));
     pickupRequestForm.classList.toggle("hidden", !isOpen);
@@ -47,10 +58,11 @@ export function initSignupModal() {
   };
 
   openFormBtn?.addEventListener("click", () => {
-    setModalState(true);
+    lastTrigger = openFormBtn;
     setPickupModalState(false);
     setReviewModalState(false);
     setNavState(false);
+    setModalState(true);
   });
 
   closeFormBtn?.addEventListener("click", () => {
@@ -82,6 +94,7 @@ export function initSignupModal() {
   chooseButtons.forEach((button) => {
     button.addEventListener("click", (event) => {
       event.stopPropagation();
+      lastTrigger = button;
 
       const plan = button.dataset.plan;
 
@@ -90,10 +103,10 @@ export function initSignupModal() {
         planSelect.dispatchEvent(new Event("change", { bubbles: true }));
       }
 
-      setModalState(true);
       setPickupModalState(false);
       setReviewModalState(false);
       setNavState(false);
+      setModalState(true);
     });
   });
 }

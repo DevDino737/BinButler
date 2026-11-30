@@ -12,6 +12,7 @@ export function initReviewModal() {
 
   const pickupRequestModal = document.getElementById("pickupRequestModal");
   const pickupRequestForm = document.getElementById("pickupRequestForm");
+  let lastTrigger = null;
 
   const setNavState = (isOpen) => {
     if (!navbar || !navToggle) return;
@@ -39,14 +40,21 @@ export function initReviewModal() {
     reviewModal?.setAttribute("aria-hidden", String(!isOpen));
     reviewForm?.classList.toggle("hidden", !isOpen);
     document.body.style.overflow = isOpen ? "hidden" : "";
+
+    if (isOpen) {
+      reviewForm?.querySelector("#review_name")?.focus();
+    } else {
+      lastTrigger?.focus();
+    }
   };
 
   openReviewFormBtn?.addEventListener("click", (event) => {
     event.preventDefault();
-    setReviewModalState(true);
+    lastTrigger = openReviewFormBtn;
     setSignupModalState(false);
     setPickupModalState(false);
     setNavState(false);
+    setReviewModalState(true);
   });
 
   closeReviewFormBtn?.addEventListener("click", () => setReviewModalState(false));

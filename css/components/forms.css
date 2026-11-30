@@ -26,6 +26,13 @@
   color: rgba(var(--fg-rgb),0.9);
 }
 
+.form-status {
+  margin: 16px 0 0;
+  color: #ffb4ab;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
 .signup-card input,
 .signup-modal input,
 .signup-card select,
@@ -79,5 +86,11 @@ textarea:focus,
 
   .form-field-wide {
     grid-column: auto;
+  }
+
+  .signup-modal input,
+  .signup-modal select,
+  .signup-modal textarea {
+    font-size: 16px;
   }
 }

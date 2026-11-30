@@ -20,6 +20,7 @@ export function initPopups() {
 
   closePopup?.addEventListener("click", () => {
     popup?.classList.add("hidden");
+    document.getElementById("openForm")?.focus();
   });
 
   closePickupPopup?.addEventListener("click", () => {
@@ -28,5 +29,6 @@ export function initPopups() {
 
   closeReviewPopup?.addEventListener("click", () => {
     reviewSuccessPopup?.classList.add("hidden");
+    document.getElementById("openReviewForm")?.focus();
   });
 }

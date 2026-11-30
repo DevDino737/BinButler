@@ -8,9 +8,8 @@
   />
   <title>BinButler | Trash Day, Handled</title>
   <link rel="stylesheet" href="css/main.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicons/favicon-16x16.png">
 </head>
 
 <body>
@@ -99,12 +98,12 @@
         <div class="form-grid">
           <div class="form-field">
             <label for="first_name">First Name</label>
-            <input id="first_name" type="text" name="first_name" placeholder="First Name" required />
+            <input id="first_name" type="text" name="first_name" placeholder="First Name" autocomplete="given-name" required />
           </div>
 
           <div class="form-field">
             <label for="address">Address</label>
-            <input id="address" type="text" name="address" placeholder="Service Address" required />
+            <input id="address" type="text" name="address" placeholder="Service Address" autocomplete="street-address" required />
           </div>
 
           <div class="form-field">
@@ -153,7 +152,7 @@
               <option value="">Preferred Payment</option>
               <option value="paypal">PayPal</option>
               <option value="cash">Cash</option>
-              <option value="vemmo">Vemmo</option>
+              <option value="vemmo">Venmo</option>
             </select>
           </div>
 
@@ -168,12 +167,12 @@
 
           <div id="email-input-container" class="form-field hidden">
             <label for="contact_email">Email Address</label>
-            <input type="email" id="contact_email" name="contact_email" placeholder="Enter your email" />
+            <input type="email" id="contact_email" name="contact_email" placeholder="Enter your email" autocomplete="email" />
           </div>
 
           <div id="phone-input-container" class="form-field hidden">
             <label for="contact_phone">Phone Number</label>
-            <input type="tel" id="contact_phone" name="contact_phone" placeholder="Enter your phone number" />
+            <input type="tel" id="contact_phone" name="contact_phone" placeholder="Enter your phone number" autocomplete="tel" inputmode="tel" />
           </div>
 
           <div class="form-field form-field-wide">
@@ -185,6 +184,7 @@
           </div>
         </div>
 
+        <p id="signupFormStatus" class="form-status" role="alert" aria-live="assertive" hidden></p>
         <input type="submit" value="Submit Request" />
         <p class="micro-copy">No payment required until confirmation</p>
       </form>
@@ -259,6 +259,7 @@
           </div>
         </div>
 
+        <p id="reviewFormStatus" class="form-status" role="alert" aria-live="assertive" hidden></p>
         <input type="submit" value="Submit Review" />
         <p class="micro-copy">Reviews are checked before they're posted to the site.</p>
       </form>
@@ -324,7 +325,7 @@
 
     <article class="review-card fade-up">
       <div class="review-stars" aria-label="4 out of 5 stars">
-        <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        <span>★</span><span>★</span><span>★</span><span>★</span><span class="star-empty">★</span>
       </div>
       <p class="review-quote">I've been using BinButler for a while now and they do a really good job for cheap!</p>
       <div class="review-author">
@@ -335,7 +336,7 @@
 
     <article class="review-card fade-up">
       <div class="review-stars" aria-label="4 out of 5 stars">
-        <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        <span>★</span><span>★</span><span>★</span><span>★</span><span class="star-empty">★</span>
       </div>
       <p class="review-quote">Great service and very affordable! They also are always on time and reliable.</p>
       <div class="review-author">
@@ -499,8 +500,8 @@
 
 <footer>
   <div class="footer-bottom">
-    <span>© 2026 BinButler</span>
-    <span>(636) 231-5667 O'Fallon, Saint Peters, Weldon Springs &amp; Cottleville</span>
+    <span>© <span id="current-year">2026</span> BinButler</span>
+    <span><a href="tel:+16362315667">(636) 231-5667</a> O'Fallon, Saint Peters, Weldon Springs &amp; Cottleville</span>
   </div>
 </footer>
 
